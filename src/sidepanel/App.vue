@@ -1,24 +1,16 @@
 <script setup lang="ts">
-import HelloWorld from '@/components/HelloWorld.vue'
+import LimitAnalyze from '@/components/LimitAnalyze.vue'
 </script>
 
 <template>
   <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="@/assets/vite.svg" class="logo" alt="Vite logo">
-    </a>
-    <a href="https://vuejs.org/" target="_blank">
-      <img src="@/assets/vue.svg" class="logo vue" alt="Vue logo">
-    </a>
-    <a href="https://crxjs.dev/vite-plugin" target="_blank">
-      <img src="@/assets/crx.svg" class="logo crx" alt="crx logo">
-    </a>
+    
   </div>
-  <HelloWorld msg="Vite + Vue + CRXJS" />
+  <LimitAnalyze />
 </template>
 
 <style scoped>
-.logo {
+/* .logo {
   height: 6em;
   padding: 1.5em;
   will-change: filter;
@@ -32,5 +24,5 @@ import HelloWorld from '@/components/HelloWorld.vue'
 }
 .logo.crx:hover {
   filter: drop-shadow(0 0 2em #f2bae4aa);
-}
+} */
 </style>
