@@ -23,6 +23,9 @@ export default defineManifest({
     'sidePanel',
     'contentSettings',
   ],
+  host_permissions: [
+    'https://qt.gtimg.cn/*',
+  ],
   side_panel: {
     default_path: 'src/sidepanel/index.html',
   },
