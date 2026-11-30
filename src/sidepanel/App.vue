@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import LimitAnalyze from '@/components/LimitAnalyze.vue'
+import ShareWatch from '@/components/ShareWatch.vue';
 </script>
 
 <template>
   <div>
-    
+    <ShareWatch/>
   </div>
   <LimitAnalyze />
 </template>

@@ -15,5 +15,6 @@ declare module 'vue' {
     HelloWorld: typeof import('./../src/components/HelloWorld.vue')['default']
     LimitAnalyze: typeof import('./../src/components/LimitAnalyze.vue')['default']
     MarketOverview: typeof import('./../src/components/MarketOverview.vue')['default']
+    ShareWatch: typeof import('./../src/components/ShareWatch.vue')['default']
   }
 }
