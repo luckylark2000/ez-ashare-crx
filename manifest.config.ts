@@ -15,11 +15,17 @@ export default defineManifest({
     },
     default_popup: 'src/popup/index.html',
   },
+  background: {
+    service_worker: 'src/background/index.ts',
+    type: 'module',
+  },
   content_scripts: [{
     js: ['src/content/main.ts'],
     matches: ['https://*/*'],
   }],
   permissions: [
+    'tabs',
+    'contextMenus',
     'sidePanel',
     'contentSettings',
   ],

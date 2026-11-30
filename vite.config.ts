@@ -10,6 +10,13 @@ import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: {
+        monitor: path.resolve(__dirname, 'src/monitor/index.html'),
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': `${path.resolve(__dirname, 'src')}`,
