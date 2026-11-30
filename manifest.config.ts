@@ -25,6 +25,7 @@ export default defineManifest({
   ],
   host_permissions: [
     'https://qt.gtimg.cn/*',
+    'https://assets.linkdiary.cn/shares/zh_a_list.json',
   ],
   side_panel: {
     default_path: 'src/sidepanel/index.html',

@@ -3,6 +3,7 @@ import { computed, onMounted, onScopeDispose, ref, shallowRef, watch } from 'vue
 import { useDocumentVisibility, useIntervalFn } from '@vueuse/core'
 import { StockSDK, type FullQuote } from 'stock-sdk'
 import { getSdkErrorCode } from 'stock-sdk/errors'
+import { formatAmount, formatNumber, formatQuoteTime, formatSigned, formatVolume, trendClass } from '@/utils/quoteFormat'
 
 const INDEX_CODE = 'sh000001'
 const REFRESH_INTERVAL = 10_000
@@ -17,56 +18,7 @@ const sdk = new StockSDK({
   retry: { maxRetries: 1, baseDelay: 500 },
   signal: controller.signal,
 })
-const numberFormatter = new Intl.NumberFormat('zh-CN', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
-const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
-  timeZone: 'Asia/Shanghai',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hourCycle: 'h23',
-})
-
-function formatNumber(value: number | null | undefined) {
-  return value != null && Number.isFinite(value) ? numberFormatter.format(value) : '--'
-}
-
-function formatSigned(value: number | null | undefined, suffix = '') {
-  if (value == null || !Number.isFinite(value)) return '--'
-  return `${value > 0 ? '+' : ''}${formatNumber(value)}${suffix}`
-}
-
-function trendClass(value: number | null | undefined) {
-  if (value == null || !Number.isFinite(value)) return 'text-slate-400'
-  return value >= 0 ? 'text-red-500' : 'text-green-600'
-}
-
-function formatVolume(value: number | null | undefined) {
-  if (value == null || !Number.isFinite(value)) return '--'
-  if (value >= 100_000_000) return `${formatNumber(value / 100_000_000)} 亿手`
-  if (value >= 10_000) return `${formatNumber(value / 10_000)} 万手`
-  return `${formatNumber(value)} 手`
-}
-
-// quotes.cn 的成交额单位为万元，转换为亿元时需除以 10,000。
-function formatAmount(value: number | null | undefined) {
-  if (value == null || !Number.isFinite(value)) return '--'
-  return value >= 10_000
-    ? `${formatNumber(value / 10_000)} 亿元`
-    : `${formatNumber(value)} 万元`
-}
-
-const quoteTime = computed(() => {
-  const timestamp = quote.value?.timestamp
-  return timestamp != null && Number.isFinite(timestamp)
-    ? dateFormatter.format(timestamp)
-    : '--'
-})
+const quoteTime = computed(() => formatQuoteTime(quote.value?.timestamp))
 const statistics = computed(() => [
   { label: '今开', value: formatNumber(quote.value?.open) },
   { label: '昨收', value: formatNumber(quote.value?.prevClose) },
@@ -105,11 +57,15 @@ async function fetchQuote() {
 }
 
 const { resume } = useIntervalFn(() => {
-  if (autoRefresh.value && visibility.value === 'visible') void fetchQuote()
+  if (autoRefresh.value && visibility.value === 'visible') {
+    void fetchQuote()
+  }
 }, REFRESH_INTERVAL, { immediate: false })
 
 watch([visibility, autoRefresh], ([currentVisibility, enabled]) => {
-  if (currentVisibility === 'visible' && enabled) void fetchQuote()
+  if (currentVisibility === 'visible' && enabled) {
+    void fetchQuote()
+  }
 })
 
 onMounted(() => {

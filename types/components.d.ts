@@ -13,5 +13,6 @@ declare module 'vue' {
   export interface GlobalComponents {
     Exp: typeof import('./../src/components/Exp.vue')['default']
     HelloWorld: typeof import('./../src/components/HelloWorld.vue')['default']
+    MarketOverview: typeof import('./../src/components/MarketOverview.vue')['default']
   }
 }
