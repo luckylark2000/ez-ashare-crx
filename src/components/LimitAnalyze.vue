@@ -3,7 +3,7 @@
 </script>
 
 <template>
-    <div>涨停分析</div>
+    <div>涨停跌停分析</div>
 </template>
 
 <style scoped>

@@ -4,7 +4,7 @@ A 股浏览器插件
 
 技术栈：element plus、tailwindcss、vite、vue3、typescript、axios
 
-获取行情信息主要依赖于 stock-sdk
+获取行情信息主要依赖于 stock-sdk，有 stock-sdk 的 mcp 还有 skill 参考使用。
 
 不要使用koca的skill,要使用element plus的
 
