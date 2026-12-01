@@ -1,11 +1,12 @@
 import { computed, ref, shallowRef, watch, type ShallowRef } from 'vue'
-import type { FullQuote, StockSDK } from 'stock-sdk'
+import type { FullQuote } from 'stock-sdk'
 import { getSdkErrorCode } from 'stock-sdk/errors'
-import { analyzeIndexLevels, createIndexLevelBasis, indexSessionDate, type IndexLevelBasis } from '@/utils/indexLevels'
+import { analyzeIndexLevels, indexSessionDate, type IndexLevelBasis } from '@/utils/indexLevels'
+import { loadIndexLevelBasis } from '@/utils/indexLevelHistory'
 
 const HISTORY_RETRY_INTERVAL = 60_000
 
-export function useIndexLevels(quote: ShallowRef<FullQuote | null>, sdk: StockSDK, signal: AbortSignal) {
+export function useIndexLevels(quote: ShallowRef<FullQuote | null>, signal: AbortSignal) {
   const basis = shallowRef<IndexLevelBasis | null>(null)
   const loading = ref(false)
   const errorMessage = ref('')
@@ -30,16 +31,9 @@ export function useIndexLevels(quote: ShallowRef<FullQuote | null>, sdk: StockSD
     attemptedDate = sessionDate
     loading.value = true
     try {
-      // 拉取一年确保节假日后仍覆盖 120 根；计算时固定截取最近 120 根完整日线。
-      const start = new Date(`${sessionDate}T00:00:00Z`)
-      start.setUTCDate(start.getUTCDate() - 370)
-      const history = await sdk.kline.cn('sh000001', {
-        period: 'daily', adjust: '',
-        startDate: start.toISOString().slice(0, 10).replaceAll('-', ''),
-        endDate: sessionDate.replaceAll('-', ''),
-      })
+      const result = await loadIndexLevelBasis(sessionDate, current.prevClose, force)
       if (signal.aborted) return
-      basis.value = createIndexLevelBasis(history, sessionDate, current.prevClose)
+      basis.value = result
       errorMessage.value = ''
     } catch (error) {
       if (signal.aborted) return

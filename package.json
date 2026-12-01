@@ -6,7 +6,7 @@
   "description": "ashare crx",
   "scripts": {
     "dev": "vite",
-    "test": "node --experimental-strip-types --test src/utils/indexLevels.test.ts",
+    "test": "node --experimental-strip-types --test src/utils/*.test.ts",
     "build": "vue-tsc -b && vite build"
   },
   "dependencies": {

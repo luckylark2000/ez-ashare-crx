@@ -24,6 +24,7 @@ export default defineManifest({
     matches: ['https://*/*'],
   }],
   permissions: [
+    'storage',
     'tabs',
     'contextMenus',
     'sidePanel',

@@ -20,7 +20,7 @@ const sdk = new StockSDK({
   retry: { maxRetries: 1, baseDelay: 500 },
   signal: controller.signal,
 })
-const { analysis, loading: levelsLoading, errorMessage: levelsError, refreshHistory } = useIndexLevels(quote, sdk, controller.signal)
+const { analysis, loading: levelsLoading, errorMessage: levelsError, refreshHistory } = useIndexLevels(quote, controller.signal)
 const quoteTime = computed(() => formatQuoteTime(quote.value?.timestamp))
 const statistics = computed(() => [
   { label: '今开', value: formatNumber(quote.value?.open) },
@@ -61,7 +61,7 @@ async function fetchQuote() {
 
 async function refreshPanel() {
   await fetchQuote()
-  await refreshHistory(true)
+  await refreshHistory()
 }
 
 const { resume } = useIntervalFn(() => {
