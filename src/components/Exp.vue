@@ -3,6 +3,8 @@ import { computed, onMounted, onScopeDispose, ref, shallowRef, watch } from 'vue
 import { useDocumentVisibility, useIntervalFn } from '@vueuse/core'
 import { StockSDK, type FullQuote } from 'stock-sdk'
 import { getSdkErrorCode } from 'stock-sdk/errors'
+import IndexPriceLevels from '@/components/IndexPriceLevels.vue'
+import { useIndexLevels } from '@/composables/useIndexLevels'
 import { formatAmount, formatNumber, formatQuoteTime, formatSigned, formatVolume, trendClass } from '@/utils/quoteFormat'
 
 const INDEX_CODE = 'sh000001'
@@ -18,6 +20,7 @@ const sdk = new StockSDK({
   retry: { maxRetries: 1, baseDelay: 500 },
   signal: controller.signal,
 })
+const { analysis, loading: levelsLoading, errorMessage: levelsError, refreshHistory } = useIndexLevels(quote, sdk, controller.signal)
 const quoteTime = computed(() => formatQuoteTime(quote.value?.timestamp))
 const statistics = computed(() => [
   { label: '今开', value: formatNumber(quote.value?.open) },
@@ -56,6 +59,11 @@ async function fetchQuote() {
   }
 }
 
+async function refreshPanel() {
+  await fetchQuote()
+  await refreshHistory(true)
+}
+
 const { resume } = useIntervalFn(() => {
   if (autoRefresh.value && visibility.value === 'visible') {
     void fetchQuote()
@@ -90,7 +98,7 @@ onScopeDispose(() => controller.abort())
         type="button"
         class="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-wait disabled:opacity-50"
         :disabled="loading"
-        @click="fetchQuote"
+        @click="refreshPanel"
       >
         {{ loading ? '查询中…' : errorMessage ? '重试' : '刷新' }}
       </button>
@@ -130,6 +138,13 @@ onScopeDispose(() => controller.abort())
           </dd>
         </div>
       </dl>
+
+      <IndexPriceLevels
+        :analysis="analysis"
+        :loading="levelsLoading"
+        :error-message="levelsError"
+        @retry="refreshHistory(true)"
+      />
     </div>
 
     <footer class="space-y-2 border-t border-slate-100 bg-slate-50 px-5 py-3 text-xs text-slate-500">

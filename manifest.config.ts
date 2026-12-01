@@ -31,6 +31,10 @@ export default defineManifest({
   ],
   host_permissions: [
     'https://qt.gtimg.cn/*',
+    'https://web.ifzq.gtimg.cn/*',
+    'https://*.push2his.eastmoney.com/*',
+    'https://money.finance.sina.com.cn/*',
+    'https://quotes.sina.cn/*',
     'https://assets.linkdiary.cn/shares/zh_a_list.json',
   ],
   side_panel: {
