@@ -4,22 +4,24 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 import zip from 'vite-plugin-zip-pack'
 import manifest from './manifest.config.ts'
-import { name, version } from './package.json'
+import pkg from './package.json' with { type: 'json' }
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
+
+const { name, version } = pkg
 
 export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        monitor: path.resolve(__dirname, 'src/monitor/index.html'),
+        monitor: path.resolve(import.meta.dirname, 'src/monitor/index.html'),
       },
     },
   },
   resolve: {
     alias: {
-      '@': `${path.resolve(__dirname, 'src')}`,
+      '@': path.resolve(import.meta.dirname, 'src'),
     },
   },
   plugins: [
