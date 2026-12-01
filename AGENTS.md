@@ -19,6 +19,11 @@ A 股浏览器插件
 
 尽量采用模块化开发的方式，可以进行复用的常量、函数单独抽取到 utils 文件夹中。
 
+### 页面目录与组件命名
+
+- `views` 目录下每个页面使用独立文件夹，页面入口统一命名为 `index.vue`，例如 `views/market-overview/index.vue`。
+- 页面中的其他子组件使用大驼峰（PascalCase）命名，例如 `MarketSummary.vue`。
+
 ## 语言
 
 请使用中文回答

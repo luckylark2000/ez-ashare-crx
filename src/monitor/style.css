@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+
+@layer base {
+  html,
+  body,
+  #app {
+    @apply m-0 h-full min-w-80;
+  }
+
+  body {
+    @apply bg-slate-50 font-sans antialiased;
+  }
+}

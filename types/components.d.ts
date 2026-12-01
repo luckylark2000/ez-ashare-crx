@@ -11,10 +11,19 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    ElBreadcrumb: typeof import('element-plus/es')['ElBreadcrumb']
+    ElBreadcrumbItem: typeof import('element-plus/es')['ElBreadcrumbItem']
+    ElButton: typeof import('element-plus/es')['ElButton']
+    ElEmpty: typeof import('element-plus/es')['ElEmpty']
+    ElIcon: typeof import('element-plus/es')['ElIcon']
+    ElMenu: typeof import('element-plus/es')['ElMenu']
+    ElMenuItem: typeof import('element-plus/es')['ElMenuItem']
     Exp: typeof import('./../src/components/Exp.vue')['default']
     HelloWorld: typeof import('./../src/components/HelloWorld.vue')['default']
     LimitAnalyze: typeof import('./../src/components/LimitAnalyze.vue')['default']
     MarketOverview: typeof import('./../src/components/MarketOverview.vue')['default']
+    RouterLink: typeof import('vue-router')['RouterLink']
+    RouterView: typeof import('vue-router')['RouterView']
     ShareWatch: typeof import('./../src/components/ShareWatch.vue')['default']
   }
 }
