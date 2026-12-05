@@ -19,6 +19,15 @@ const pages = [
       description: '集中查看涨停相关分析。',
     },
   },
+  {
+    path: '/stock-changes',
+    name: 'stock-changes',
+    component: () => import('../views/stock-changes/index.vue'),
+    meta: {
+      title: '异动监控',
+      description: '追踪盘中大单、价格与封板异动，观察买卖方向和个股活跃度。',
+    },
+  },
 ] satisfies RouteRecordRaw[]
 
 export const monitorMenuItems = pages.map(({ path, name, meta }) => ({

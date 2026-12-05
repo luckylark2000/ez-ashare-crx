@@ -51,6 +51,7 @@ watch(isNarrowScreen, (value) => { isCollapsed.value = value }, { immediate: tru
               <el-icon>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                   <path v-if="item.name === 'overview'" d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+                  <path v-else-if="item.name === 'stock-changes'" d="M2 12h5l3-8 4 16 3-8h5" />
                   <path v-else d="M4 3v17h17M8 15l4-5 4 3 5-8M16 5h5v5" />
                 </svg>
               </el-icon>
