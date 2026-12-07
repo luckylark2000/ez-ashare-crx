@@ -4,24 +4,30 @@ import { useLocalStorage } from '@vueuse/core'
 import type { StockChangeType } from 'stock-sdk'
 import { useStockChanges } from '@/composables/useStockChanges'
 import {
-  CHANGE_CATEGORIES, CHANGE_TYPES, DEFAULT_MARKET_CAP_RANGE, changeDescription, directionClass, directionLabel,
-  filterChangeEvents, mainBoardCode, parseWatchedCodes, rankChangedStocks, summarizeChanges, validMarketCapRange,
+  CHANGE_CATEGORIES, CHANGE_TYPES, DEFAULT_BULLISH_FILTER, DEFAULT_MARKET_CAP_RANGE, changeDescription, directionClass, directionLabel,
+  changeEventScopes, mainBoardCode, normalizeStockChangePreferences, parseWatchedCodes, rankChangedStocks, summarizeChanges, validBullishFilter, validMarketCapRange,
   type ChangeCategory, type ChangeDirection,
 } from '@/utils/stockChanges'
 import StockChangeDrawer from './StockChangeDrawer.vue'
+import BullishAdvantage from './BullishAdvantage.vue'
 import { formatNumber } from '@/utils/quoteFormat'
 
-const { now, date, events, marketCaps, missingMarketCapCount, newIds, loading, initialized, errorMessage, updatedAt, autoRefresh, refreshSeconds, status, active, refresh } = useStockChanges()
-const keyword = ref('')
-const direction = ref<ChangeDirection | 'all'>('all')
-const category = ref<ChangeCategory | ''>('')
-const selectedTypes = ref<StockChangeType[]>([])
-const minutes = ref(0)
-const marketCapMin = ref<number | undefined>(DEFAULT_MARKET_CAP_RANGE.min)
-const marketCapMax = ref<number | undefined>(DEFAULT_MARKET_CAP_RANGE.max)
+const { now, date, events, marketCaps, quotes, missingMarketCapCount, newIds, loading, initialized, errorMessage, updatedAt, autoRefresh, refreshSeconds, status, active, refresh } = useStockChanges()
+const savedPreferences = useLocalStorage('monitor:stock-changes:filters:v1', normalizeStockChangePreferences(null))
+const initialPreferences = normalizeStockChangePreferences(savedPreferences.value)
+const keyword = ref(initialPreferences.keyword)
+const direction = ref<ChangeDirection | 'all'>(initialPreferences.direction)
+const category = ref<ChangeCategory | ''>(initialPreferences.category)
+const selectedTypes = ref<StockChangeType[]>(initialPreferences.selectedTypes)
+const minutes = ref(initialPreferences.minutes)
+const marketCapMin = ref<number | undefined>(initialPreferences.marketCapMin ?? undefined)
+const marketCapMax = ref<number | undefined>(initialPreferences.marketCapMax ?? undefined)
 const marketCapRangeValid = computed(() => validMarketCapRange(marketCapMin.value, marketCapMax.value))
-const onlyWatched = ref(false)
+const onlyWatched = ref(initialPreferences.onlyWatched)
 const onlyNew = ref(false)
+const bullishRatio = ref<number | undefined>(initialPreferences.bullishRatio)
+const bullishMinCount = ref<number | undefined>(initialPreferences.bullishMinCount)
+const recentOnly = ref(initialPreferences.recentOnly)
 const page = ref(1)
 const pageSize = ref(50)
 const selectedStock = ref<{ code: string; name: string } | null>(null)
@@ -32,29 +38,41 @@ const watchDialog = ref(false)
 const watchDraft = ref('')
 const watchError = ref('')
 
-const scopeRows = computed(() => filterChangeEvents(events.value, {
+const eventScopes = computed(() => changeEventScopes(events.value, {
   keyword: keyword.value, direction: 'all', category: category.value, types: selectedTypes.value,
   minutes: minutes.value, onlyWatched: onlyWatched.value, watchedCodes: watchedCodes.value, now: minutes.value ? now.value : 0,
   marketCaps: marketCaps.value, marketCapMin: marketCapMin.value, marketCapMax: marketCapMax.value,
-}).filter(item => !onlyNew.value || newIds.value.has(item.id)))
+}, onlyNew.value, newIds.value))
+const scopeRows = computed(() => eventScopes.value.scope)
 const summary = computed(() => summarizeChanges(scopeRows.value))
-const filteredRows = computed(() => scopeRows.value.filter(item => direction.value === 'all' || item.direction === direction.value))
+const detailSummary = computed(() => summarizeChanges(eventScopes.value.details))
+const filteredRows = computed(() => eventScopes.value.details.filter(item => direction.value === 'all' || item.direction === direction.value))
 const pageRows = computed(() => filteredRows.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
-const ranking = computed(() => rankChangedStocks(filteredRows.value))
-const typeOptions = computed(() => CHANGE_TYPES.filter(item => (!category.value || item.category === category.value)
-  && (direction.value === 'all' || item.direction === direction.value)))
+const ranking = computed(() => rankChangedStocks(scopeRows.value))
+const typeOptions = computed(() => CHANGE_TYPES.filter(item => !category.value || item.category === category.value))
 const latestTime = computed(() => scopeRows.value[0]?.time ?? '--')
 const newEventCount = computed(() => scopeRows.value.filter(item => newIds.value.has(item.id)).length)
 const directionTabs = computed(() => [
-  { value: 'all' as const, label: '全部事件', count: summary.value.total },
-  { value: 'up' as const, label: '偏多信号', count: summary.value.up },
-  { value: 'down' as const, label: '偏空信号', count: summary.value.down },
-  { value: 'neutral' as const, label: '未分类', count: summary.value.neutral },
+  { value: 'all' as const, label: '全部事件', count: detailSummary.value.total },
+  { value: 'up' as const, label: '偏多事件', count: detailSummary.value.up },
+  { value: 'down' as const, label: '偏空事件', count: detailSummary.value.down },
+  { value: 'neutral' as const, label: '未分类', count: detailSummary.value.neutral },
 ])
+const scopeKey = computed(() => JSON.stringify([keyword.value, category.value, minutes.value, marketCapMin.value, marketCapMax.value, onlyWatched.value, onlyWatched.value ? watchedCodes.value : []]))
+const preferences = computed(() => ({
+  keyword: keyword.value, direction: direction.value, category: category.value, selectedTypes: selectedTypes.value,
+  minutes: minutes.value, marketCapMin: marketCapMin.value ?? null, marketCapMax: marketCapMax.value ?? null,
+  onlyWatched: onlyWatched.value, bullishRatio: bullishRatio.value, bullishMinCount: bullishMinCount.value, recentOnly: recentOnly.value,
+}))
+watch(preferences, value => {
+  if (marketCapRangeValid.value && validBullishFilter(value.bullishRatio, value.bullishMinCount)) {
+    savedPreferences.value = normalizeStockChangePreferences(value)
+  }
+}, { deep: true })
 
 watch([keyword, direction, category, selectedTypes, minutes, marketCapMin, marketCapMax, onlyWatched, onlyNew, pageSize], () => { page.value = 1 })
 watch(() => filteredRows.value.length, count => { page.value = Math.min(page.value, Math.max(1, Math.ceil(count / pageSize.value))) })
-watch([direction, category], () => {
+watch(category, () => {
   const allowed = new Set(typeOptions.value.map(item => item.value))
   selectedTypes.value = selectedTypes.value.filter(type => allowed.has(type))
 })
@@ -80,6 +98,8 @@ function resetFilters() {
   keyword.value = ''; direction.value = 'all'; category.value = ''; selectedTypes.value = []
   minutes.value = 0; onlyWatched.value = false; onlyNew.value = false
   marketCapMin.value = DEFAULT_MARKET_CAP_RANGE.min; marketCapMax.value = DEFAULT_MARKET_CAP_RANGE.max
+  bullishRatio.value = DEFAULT_BULLISH_FILTER.ratio; bullishMinCount.value = DEFAULT_BULLISH_FILTER.minCount
+  recentOnly.value = false
 }
 </script>
 
@@ -134,9 +154,6 @@ function resetFilters() {
         <el-select v-model="category" clearable placeholder="全部异动类别" class="!w-36" aria-label="异动类别">
           <el-option v-for="item in CHANGE_CATEGORIES" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
-        <el-select v-model="selectedTypes" multiple collapse-tags collapse-tags-tooltip clearable placeholder="全部异动类型" class="!w-60" aria-label="异动类型">
-          <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value" />
-        </el-select>
         <el-select v-model="minutes" class="!w-36" aria-label="事件时间范围">
           <el-option label="今日全部" :value="0" />
           <el-option v-for="value in [5, 15, 30, 60]" :key="value" :label="`最近 ${value} 分钟`" :value="value" />
@@ -157,15 +174,24 @@ function resetFilters() {
       <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
           <el-checkbox v-model="onlyWatched">仅关注股票（{{ watchedCodes.length }}）</el-checkbox>
-          <el-checkbox v-model="onlyNew">仅本轮新增（{{ newEventCount }}）</el-checkbox>
           <el-button link type="primary" @click="openWatchDialog">管理关注列表</el-button>
         </div>
-        <span class="text-xs text-slate-400">统计卡片随范围筛选，方向在下方切换</span>
+        <span class="text-xs text-slate-400">范围筛选已自动保存 · 异动类型、方向与本轮新增仅筛选下方事件明细</span>
       </div>
     </div>
 
+    <BullishAdvantage v-model:ratio="bullishRatio" v-model:min-count="bullishMinCount" v-model:recent-only="recentOnly" :events="scopeRows" :day-events="eventScopes.daily" :now="now" :date="date" :minutes="minutes" :quotes="quotes" :updated-at="updatedAt" :scope-key="scopeKey" :loading="loading" :initialized="initialized" :watched-set="watchedSet" :new-ids="newIds" @select="selectedStock = $event" @toggle-watch="toggleWatch" />
+
     <div class="grid items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_280px]">
       <div class="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3">
+          <h2 class="mr-1 font-semibold text-slate-800">事件明细</h2>
+          <el-select v-model="selectedTypes" multiple collapse-tags collapse-tags-tooltip clearable placeholder="全部异动类型" class="!w-60" aria-label="明细异动类型">
+            <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+          <el-checkbox v-model="onlyNew">仅本轮新增（{{ newEventCount }}）</el-checkbox>
+          <span class="text-xs text-slate-400">此处筛选不改变偏多优势和高频排行</span>
+        </div>
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 pt-3">
           <div class="flex flex-wrap gap-x-5">
             <button v-for="tab in directionTabs" :key="tab.value" type="button" class="border-b-2 pb-3 text-sm transition-colors" :class="direction === tab.value ? 'border-blue-600 font-medium text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'" :aria-pressed="direction === tab.value" @click="direction = tab.value">
@@ -212,7 +238,7 @@ function resetFilters() {
 
       <aside class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="高频异动排行">
         <h2 class="font-semibold text-slate-800">高频异动</h2>
-        <p class="mt-1 text-xs leading-5 text-slate-400">按当前列表范围的事件次数排序，最多10只；次数不代表信号强度。</p>
+        <p class="mt-1 text-xs leading-5 text-slate-400">按上方范围内全部方向的事件次数排序，最多10只；次数不代表信号强度。</p>
         <el-empty v-if="!ranking.length" description="当前范围暂无排行" :image-size="56" />
         <ol v-else class="mt-3 divide-y divide-slate-100">
           <li v-for="(stock, index) in ranking" :key="stock.code" class="flex items-start gap-3 py-3">

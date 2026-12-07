@@ -2,7 +2,7 @@ import { computed, onMounted, onScopeDispose, ref, shallowRef, watch } from 'vue
 import { useDocumentVisibility, useIntervalFn } from '@vueuse/core'
 import { StockSDK } from 'stock-sdk'
 import { getSdkErrorCode } from 'stock-sdk/errors'
-import { chinaClock, collectMarketCaps, isMonitoringSession, mainBoardCode, mergeChangeEvents, type ChangeEvent } from '@/utils/stockChanges'
+import { chinaClock, collectChangeQuotes, collectMarketCaps, isMonitoringSession, mainBoardCode, mergeChangeEvents, type ChangeEvent, type ChangeQuote } from '@/utils/stockChanges'
 
 export function useStockChanges() {
   const controller = new AbortController()
@@ -11,6 +11,7 @@ export function useStockChanges() {
   const date = ref(chinaClock().date)
   const events = shallowRef<ChangeEvent[]>([])
   const marketCaps = shallowRef(new Map<string, number>())
+  const quotes = shallowRef(new Map<string, ChangeQuote>())
   const missingMarketCapCount = ref(0)
   const newIds = shallowRef(new Set<string>())
   const loading = ref(false)
@@ -35,6 +36,7 @@ export function useStockChanges() {
     date.value = today
     events.value = []
     marketCaps.value = new Map()
+    quotes.value = new Map()
     missingMarketCapCount.value = 0
     newIds.value = new Set()
     initialized.value = false
@@ -80,11 +82,12 @@ export function useStockChanges() {
       const merged = mergeChangeEvents(events.value, mainBoardSnapshot, requestedDate, !initialized.value)
       const codes = [...new Set(merged.events.map(item => item.code))]
       // 按股票去重后批量补齐总市值；与事件快照一起提交，避免刷新过程中筛选口径不一致。
-      const quotes = codes.length ? await sdk.batch.byCodes(codes, { batchSize: 500, concurrency: 3 }) : []
+      const quoteSnapshot = codes.length ? await sdk.batch.byCodes(codes, { batchSize: 500, concurrency: 3 }) : []
       if (controller.signal.aborted || chinaClock().date !== requestedDate) return
-      const caps = collectMarketCaps(quotes, codes)
+      const caps = collectMarketCaps(quoteSnapshot, codes)
       events.value = merged.events
       marketCaps.value = caps
+      quotes.value = collectChangeQuotes(quoteSnapshot, codes)
       missingMarketCapCount.value = codes.length - caps.size
       newIds.value = merged.newIds
       initialized.value = true
@@ -125,5 +128,5 @@ export function useStockChanges() {
   onMounted(() => { void checkCalendar(); void refresh() })
   onScopeDispose(() => controller.abort())
 
-  return { now, date, events, marketCaps, missingMarketCapCount, newIds, loading, initialized, errorMessage, updatedAt, autoRefresh, refreshSeconds, status, active, refresh }
+  return { now, date, events, marketCaps, quotes, missingMarketCapCount, newIds, loading, initialized, errorMessage, updatedAt, autoRefresh, refreshSeconds, status, active, refresh }
 }
