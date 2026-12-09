@@ -94,6 +94,7 @@ onScopeDispose(() => controller.abort())
         <h1 id="sh-index-title" class="text-base font-semibold text-slate-900">上证指数</h1>
         <p class="mt-1 text-xs text-slate-400">SH 000001 · 上海证券交易所</p>
       </div>
+      <div class="flex shrink-0 items-center gap-2">
       <button
         type="button"
         class="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-wait disabled:opacity-50"
@@ -102,6 +103,8 @@ onScopeDispose(() => controller.abort())
       >
         {{ loading ? '查询中…' : errorMessage ? '重试' : '刷新' }}
       </button>
+      <slot name="header-actions" />
+      </div>
     </header>
 
     <div class="px-5 py-5">
