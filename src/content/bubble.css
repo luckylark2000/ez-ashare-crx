@@ -1,8 +1,10 @@
 :host {
   all: initial !important;
   position: fixed !important;
-  right: 20px !important;
-  bottom: 20px !important;
+  left: var(--bubble-left, auto) !important;
+  top: var(--bubble-top, auto) !important;
+  right: var(--bubble-right, 20px) !important;
+  bottom: var(--bubble-bottom, 20px) !important;
   z-index: 2147483647 !important;
   direction: ltr !important;
   font: 16px/1.5 ui-sans-serif, system-ui, sans-serif !important;
@@ -14,18 +16,26 @@
 }
 
 .popup-container {
+  position: relative;
   display: flex;
   align-items: flex-end;
   user-select: none;
 }
 
 .popup-content {
+  position: absolute;
+  right: 48px;
+  bottom: 0;
   width: max-content;
   padding: 8px 16px;
-  margin-right: 8px;
   border-radius: 8px;
   background: white;
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.popup-content.open-right {
+  right: auto;
+  left: 48px;
 }
 
 .popup-content h1 {
@@ -45,8 +55,10 @@
   border-radius: 50%;
   background: #288cd7;
   box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  cursor: pointer;
+  cursor: grab;
 }
+
+.toggle-button:active { cursor: grabbing; }
 
 .toggle-button:hover {
   background: #1e6aa3;

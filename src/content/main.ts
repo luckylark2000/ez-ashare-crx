@@ -15,7 +15,7 @@ function updateBubble(enabled: boolean) {
     style.textContent = bubbleStyles
     shadow.append(style, mountPoint)
     document.documentElement.appendChild(container)
-    const app = createApp(App)
+    const app = createApp(App, { container })
     app.mount(mountPoint)
     bubble = { app, container }
   } else if (!enabled && bubble) {
