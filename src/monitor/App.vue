@@ -3,10 +3,12 @@ import { computed, ref, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import { RouterView, useRoute } from 'vue-router'
 import { monitorMenuItems } from './router'
+import UserSettingsDialog from './components/UserSettingsDialog.vue'
 
 const route = useRoute()
 const isNarrowScreen = useMediaQuery('(max-width: 767px)')
 const isCollapsed = ref(false)
+const settingsVisible = ref(false)
 const currentPage = computed(() => monitorMenuItems.find((item) => item.path === route.path))
 
 watch(isNarrowScreen, (value) => { isCollapsed.value = value }, { immediate: true })
@@ -22,7 +24,16 @@ watch(isNarrowScreen, (value) => { isCollapsed.value = value }, { immediate: tru
           <p class="text-xs text-slate-400">监控管理工作台</p>
         </div>
       </div>
-      <span class="hidden rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500 sm:inline-flex">沪深北 A 股</span>
+      <div class="flex shrink-0 items-center gap-3">
+        <span class="hidden rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500 sm:inline-flex">沪深北 A 股</span>
+        <el-button aria-label="用户设置" title="用户设置" @click="settingsVisible = true">
+          <svg class="mr-1.5 size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.73v.5a2 2 0 0 1-1 1.73l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.73v-.5a2 2 0 0 1 1-1.73l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z" />
+          </svg>
+          设置
+        </el-button>
+      </div>
     </header>
 
     <div class="flex min-h-0 flex-1">
@@ -51,6 +62,7 @@ watch(isNarrowScreen, (value) => { isCollapsed.value = value }, { immediate: tru
               <el-icon>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                   <path v-if="item.name === 'overview'" d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+                  <path v-else-if="item.name === 'auction-analysis'" d="M12 8v5l3 2M8 2h8M12 2v3M19 5l2 2M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" />
                   <path v-else-if="item.name === 'stock-changes'" d="M2 12h5l3-8 4 16 3-8h5" />
                   <path v-else d="M4 3v17h17M8 15l4-5 4 3 5-8M16 5h5v5" />
                 </svg>
@@ -77,6 +89,7 @@ watch(isNarrowScreen, (value) => { isCollapsed.value = value }, { immediate: tru
         </div>
       </main>
     </div>
+    <UserSettingsDialog v-model="settingsVisible" />
   </div>
 </template>
 

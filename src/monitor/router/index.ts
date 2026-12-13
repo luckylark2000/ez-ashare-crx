@@ -11,6 +11,15 @@ const pages = [
     },
   },
   {
+    path: '/auction-analysis',
+    name: 'auction-analysis',
+    component: () => import('../views/auction-analysis/index.vue'),
+    meta: {
+      title: '竞价分析',
+      description: '跟踪开盘竞价阶段、样本强弱与成交参与度，聚焦重点观察股票。',
+    },
+  },
+  {
     path: '/limit-analysis',
     name: 'limit-analysis',
     component: () => import('../views/limit-analysis/index.vue'),

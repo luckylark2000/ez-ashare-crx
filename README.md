@@ -40,6 +40,8 @@ npm run build
 
 ## Documentation
 
+- [HTTP 请求封装与同花顺 API 接入](docs/http.md)
+- [竞价分析页面与数据口径](docs/auction-analysis.md)
 - [Vue 3 Documentation](https://vuejs.org/)
 - [Vite Documentation](https://vitejs.dev/)
 - [CRXJS Documentation](https://crxjs.dev/vite-plugin)

@@ -31,6 +31,7 @@ export default defineManifest({
     'contentSettings',
   ],
   host_permissions: [
+    'https://fuyao.aicubes.cn/*',
     'https://push2ex.eastmoney.com/*',
     'https://qt.gtimg.cn/*',
     'https://web.ifzq.gtimg.cn/*',

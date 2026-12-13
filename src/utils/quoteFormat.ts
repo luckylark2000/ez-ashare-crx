@@ -23,6 +23,10 @@ export function formatSigned(value: number | null | undefined, suffix = '') {
   return `${value > 0 ? '+' : ''}${formatNumber(value)}${suffix}`
 }
 
+export function formatPercent(value: number | null | undefined) {
+  return value != null && Number.isFinite(value) ? `${formatNumber(value)}%` : '--'
+}
+
 export function trendClass(value: number | null | undefined) {
   if (value == null || !Number.isFinite(value)) return 'text-slate-400'
   return value >= 0 ? 'text-red-500' : 'text-green-600'
